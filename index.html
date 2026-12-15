@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#060913">
+  <title>GlucoPulse AI | Smart Diabetes Care</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <span class="pulse-ring"></span>
+        <div>
+          <div class="app-title">GlucoPulse <span>AI</span></div>
+          <div class="app-sub" id="header-patient-sub">Smart Glucose & Triage App</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="sos-btn" id="sos-open-btn" type="button">SOS</button>
+        <button class="icon-btn" id="logout-btn" type="button" title="Profile / Switch User">👤</button>
+      </div>
+    </header>
+
+    <!-- Login / Patient Onboarding Screen -->
+    <section id="auth-view" class="auth-screen">
+      <div class="auth-card">
+        <span class="pill-badge">SMART HEALTHCARE · MOBILE APP</span>
+        <h1>مرحباً بك في <span>GlucoPulse AI</span></h1>
+        <p class="auth-desc">سجّل ملفك الصحي مرة واحدة للبدء — Smart glucose tracking, instant risk alerts, and AI guidance until you see your doctor.</p>
+
+        <form id="profile-form" class="stack-form">
+          <label>
+            الاسم الكامل / Full Name *
+            <input type="text" id="p-name" placeholder="مثال: Ahmed Hassan" required>
+          </label>
+
+          <div class="two-col">
+            <label>
+              نوع السكر / Diabetes Type
+              <select id="p-type">
+                <option value="Type 1">النوع الأول (Type 1)</option>
+                <option value="Type 2" selected>النوع الثاني (Type 2)</option>
+                <option value="Gestational / Pre">حمل / ما قبل السكري</option>
+              </select>
+            </label>
+
+            <label>
+              فصيلة الدم / Blood Type
+              <select id="p-blood">
+                <option value="O+">O+</option>
+                <option value="A+">A+</option>
+                <option value="B+">B+</option>
+                <option value="AB+">AB+</option>
+                <option value="O-">O-</option>
+                <option value="A-">A-</option>
+                <option value="B-">B-</option>
+                <option value="AB-">AB-</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            رقم الطوارئ / Emergency Contact *
+            <input type="tel" id="p-emergency" placeholder="مثال: 010xxxxxxxx" required>
+          </label>
+
+          <button type="submit" class="btn-primary full-w">دخول للتطبيق · Enter App 🚀</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Main App Views -->
+    <main id="main-app" class="app-content" hidden>
+      <!-- Live Alert / AI Triage Banner -->
+      <div id="alert-banner" class="alert-box" hidden></div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Latest Reading</span>
+            <strong id="kpi-latest" class="kpi-val">--</strong>
+            <small id="kpi-status">No readings yet</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Est. HbA1c</span>
+            <strong id="kpi-a1c" class="kpi-val">--%</strong>
+            <small>Estimated A1C</small>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">In Range (TIR)</span>
+            <strong id="kpi-tir" class="kpi-val">--%</strong>
+            <small>70–180 mg/dL</small>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-head">
+            <div>
+              <h3>منحنى السكر · Glucose Trend</h3>
+              <p class="muted-sm">آخر القراءات المسجلة (mg/dL)</p>
+            </div>
+            <button class="btn-ghost" id="export-report-btn" type="button">📋 تقرير للطبيب</button>
+          </div>
+          <canvas id="glucose-chart" width="600" height="220"></canvas>
+          <p id="report-copied" class="ok-note" hidden>تم نسخ ملخص التقرير الطبي! جاهز للإرسال للطبيب.</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-head">
+            <h3>أحدث القراءات · Recent Logs</h3>
+            <span class="muted-sm" id="logs-count">0 logs</span>
+          </div>
+          <div id="recent-logs" class="logs-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LOG READING + SYMPTOMS -->
+      <section id="tab-log" class="tab-panel">
+        <div class="glass-card">
+          <span class="pill-badge">NEW ENTRY</span>
+          <h2 class="sec-title">تسجيل قراءة سكر + حالة الجسم</h2>
+          <p class="muted-sm mb-16">أدخل الرقم واختر توقيت القياس وأي أعراض تشعر بها ليقوم الـ AI بتقييم الحالة وإعطائك نصيحة فورية.</p>
+
+          <form id="reading-form" class="stack-form">
+            <div class="two-col">
+              <label>
+                قراءة السكر (mg/dL) *
+                <input type="number" id="r-value" min="25" max="650" placeholder="مثال: 115" required>
+              </label>
+
+              <label>
+                توقيت القياس / Context
+                <select id="r-context">
+                  <option value="Fasting (صائم)">صائم (Fasting)</option>
+                  <option value="Post-Meal (بعد الأكل بساعتين)">بعد الأكل بساعتين (Post-Meal)</option>
+                  <option value="Bedtime (قبل النوم)">قبل النوم (Bedtime)</option>
+                  <option value="Random (عشوائي)">عشوائي (Random)</option>
+                </select>
+              </label>
+            </div>
+
+            <div>
+              <span class="field-lbl">هل تشعر بأعراض الآن؟ / Symptoms Check</span>
+              <div class="chips-wrap" id="symptoms-chips">
+                <button type="button" class="chip" data-sym="Dizziness / Sweating (دوخة أو تعرق)">دوخة / تعرق</button>
+                <button type="button" class="chip" data-sym="Extreme Thirst (عطش شديد)">عطش شديد</button>
+                <button type="button" class="chip" data-sym="Nausea / Vomiting (غثيان أو قيء)">غثيان / قيء</button>
+                <button type="button" class="chip" data-sym="Fatigue / Weakness (إرهاق أو خمول)">إرهاق / خمول</button>
+                <button type="button" class="chip" data-sym="Blurry Vision (زغللة في النظر)">زغللة نظر</button>
+              </div>
+            </div>
+
+            <label>
+              ملاحظات إضافية / Notes (اختياري)
+              <input type="text" id="r-notes" placeholder="مثال: أكلت وجبة دسمة أو مشيت 20 دقيقة">
+            </label>
+
+            <button type="submit" class="btn-primary full-w">حفظ وتحليل ذكي · Save & Analyze ⚡</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 3: AI DOCTOR TRIAGE ADVISOR -->
+      <section id="tab-ai" class="tab-panel">
+        <div class="glass-card">
+          <span class="pill-badge">AI CARE ADVISOR</span>
+          <h2 class="sec-title">مساعد الطوارئ والنصائح لحد ما تكشف</h2>
+          <p class="muted-sm mb-16">اسأل المساعد الذكي عن شعورك أو قراءتك الحالية ليعطيك إرشادات فورية ومؤشرات متى يجب التوجه للمستشفى فوراً.</p>
+
+          <div class="quick-prompts">
+            <button type="button" class="prompt-chip" data-q="حاسس برعشة وعرق ودوخة والسكر واطي">هبوط + رعشة ودوخة</button>
+            <button type="button" class="prompt-chip" data-q="السكر عالي جداً وعندي عطش شديد وترجيع">ارتفاع عالي + عطش وترجيع</button>
+            <button type="button" class="prompt-chip" data-q="إزاي أتصرف لحد ما أروح للدكتور؟">خطوات لحد الكشف</button>
+          </div>
+
+          <form id="ai-form" class="ai-input-row">
+            <input type="text" id="ai-input" placeholder="اكتب إحساسك أو سؤالك هنا... (مثال: حاسس بهمدان وصداع)">
+            <button type="submit" class="btn-primary">تحليل</button>
+          </form>
+
+          <div id="ai-response-box" class="ai-response-card">
+            <strong>💡 جاهز للمساعدة:</strong>
+            <p>اكتب الأعراض التي تشعر بها أو اضغط على أحد الأزرار السريعة بالأعلى وسأعرض لك خطوات عملية واضحة حتى تستشير طبيبك.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MEDS & PROFILE -->
+      <section id="tab-meds" class="tab-panel">
+        <div class="glass-card">
+          <div class="card-head">
+            <h3>المريض · Patient Card</h3>
+            <span class="badge-mini" id="p-badge">Type 2</span>
+          </div>
+          <div id="patient-summary" class="profile-box"></div>
+        </div>
+
+        <div class="glass-card">
+          <h3 class="mb-12">الأدوية والإنسولين · Medications & Insulin</h3>
+          <form id="med-form" class="med-row-form">
+            <input type="text" id="m-name" placeholder="اسم الدواء أو الإنسولين (مثال: Lantus / Metformin)" required>
+            <input type="text" id="m-dose" placeholder="الجرعة والوقت (مثال: 10 units - 9 PM)" required>
+            <button type="submit" class="btn-primary">+ إضافة</button>
+          </form>
+          <div id="meds-list" class="logs-list mt-16"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom App Navigation -->
+    <nav id="bottom-nav" class="bottom-nav" hidden>
+      <button type="button" class="nav-tab active" data-tab="tab-dashboard">
+        <span>📊</span>
+        <small>الرئيسية</small>
+      </button>
+      <button type="button" class="nav-tab" data-tab="tab-log">
+        <span>➕</span>
+        <small>تسجيل</small>
+      </button>
+      <button type="button" class="nav-tab" data-tab="tab-ai">
+        <span>🤖</span>
+        <small>AI نصائح</small>
+      </button>
+      <button type="button" class="nav-tab" data-tab="tab-meds">
+        <span>💊</span>
+        <small>أدويتي</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- SOS Emergency Modal -->
+  <div id="sos-modal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h3>🚨 بطاقة الطوارئ الطبية · Emergency SOS</h3>
+      <p id="sos-details" class="mt-12 mb-16"></p>
+      <div class="modal-actions">
+        <a id="sos-call-link" href="tel:" class="btn-danger">📞 اتصال بالطوارئ</a>
+        <button id="sos-close-btn" type="button" class="btn-ghost">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
